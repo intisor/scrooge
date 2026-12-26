@@ -9,6 +9,7 @@ import { syncPinecone } from "../connectors/pinecone";
 import { postDiscordAudit } from "../connectors/discord";
 import { synthesizeVerdictRoast } from "../connectors/deepgram";
 import { archiveToBox } from "../connectors/box";
+import { generateAiCritique } from "../connectors/llm";
 import { renderMarkdown, renderReportHtml } from "../web/renderReport";
 import type { PersonaReport, RunConfig, ScroogeVerdict } from "../types";
 
@@ -138,13 +139,23 @@ export async function runScrooge(config: RunConfig): Promise<ScroogeVerdict> {
         pinecone: pinecone.status,
         discord: "skipped",
         box: "skipped",
-        deepgram: "skipped"
+        deepgram: "skipped",
+        gemini: "skipped"
       }
     };
 
+    const ai = await generateAiCritique(verdict);
+    verdict.connectorsUsed.gemini = ai.status;
+    if (ai.critique) verdict.aiCritique = ai.critique;
+
     const markdown = renderMarkdown(verdict);
     const [deepgram, github, discord] = await Promise.all([
-      synthesizeVerdictRoast({ verdict, runDir, artifactsDir: artifactsRoot }),
+      synthesizeVerdictRoast({
+        verdict,
+        runDir,
+        artifactsDir: artifactsRoot,
+        scriptOverride: ai.roastScript
+      }),
       postGitHubAudit({ verdict, markdown, runDir, artifactsDir: artifactsRoot }),
       postDiscordAudit({ verdict, runDir, artifactsDir: artifactsRoot })
     ]);

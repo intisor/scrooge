@@ -7,6 +7,7 @@ export interface DeepgramRoastInput {
   verdict: ScroogeVerdict;
   runDir: string;
   artifactsDir: string;
+  scriptOverride?: string;
 }
 
 export interface DeepgramRoastResult {
@@ -51,7 +52,7 @@ export function buildRoastScript(verdict: ScroogeVerdict): string {
 export async function synthesizeVerdictRoast(
   input: DeepgramRoastInput
 ): Promise<DeepgramRoastResult> {
-  const script = buildRoastScript(input.verdict);
+  const script = input.scriptOverride?.trim() || buildRoastScript(input.verdict);
   const discovery = await discoverConnector("deepgram");
 
   if (!discovery.available || !discovery.gatewayUrl) {

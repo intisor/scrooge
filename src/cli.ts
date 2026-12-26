@@ -92,8 +92,11 @@ function printVerdict(verdict: ScroogeVerdict): void {
     out.push(line(width));
   }
   out.push(
-    `  CONNECTORS  github=${verdict.connectorsUsed.github}  pinecone=${verdict.connectorsUsed.pinecone}  box=${verdict.connectorsUsed.box ?? "skipped"}  deepgram=${verdict.connectorsUsed.deepgram ?? "skipped"}  discord=${verdict.connectorsUsed.discord}`
+    `  CONNECTORS  github=${verdict.connectorsUsed.github}  pinecone=${verdict.connectorsUsed.pinecone}  box=${verdict.connectorsUsed.box ?? "skipped"}  deepgram=${verdict.connectorsUsed.deepgram ?? "skipped"}  gemini=${verdict.connectorsUsed.gemini ?? "skipped"}  discord=${verdict.connectorsUsed.discord}`
   );
+  if (verdict.aiCritique) {
+    out.push(`  AI CRITIQUE ${verdict.aiCritique}`);
+  }
   out.push(line(width, "="));
 
   console.log(out.join("\n"));

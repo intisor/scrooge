@@ -7,7 +7,7 @@ function spriteEnvBin(): string {
   return process.env.SPRITE_ENV_BIN || "sprite-env";
 }
 
-export type ConnectorProvider = "github" | "pinecone" | "discord" | "box" | "deepgram";
+export type ConnectorProvider = "github" | "pinecone" | "discord" | "box" | "deepgram" | "gemini";
 
 export interface ConnectorDiscovery {
   available: boolean;

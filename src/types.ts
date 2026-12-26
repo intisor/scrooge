@@ -59,7 +59,9 @@ export interface ScroogeVerdict {
     discord: "sent" | "skipped" | "mocked";
     box?: "sent" | "skipped" | "mocked";
     deepgram?: "sent" | "skipped" | "mocked";
+    gemini?: "sent" | "skipped" | "mocked";
   };
+  aiCritique?: string;          // Optional LLM-generated UX critique (never overrides score)
   voiceRoastPath?: string;      // Relative path in artifacts/ (e.g. <runId>/verdict.wav)
   boxFolderId?: string;         // Archived evidence folder ID in Box
 }
