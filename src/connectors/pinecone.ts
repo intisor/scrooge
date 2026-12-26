@@ -183,6 +183,9 @@ export async function syncPinecone(input: PineconeSyncInput): Promise<PineconeSy
   }));
 
   if (gatewayUrl) {
+    if (vectors.length === 0) {
+      return { status: "sent", repeatSins };
+    }
     const indexName = process.env.PINECONE_INDEX || "scrooge-sins";
     let upsert = await postToGateway(gatewayUrl, `indexes/${indexName}/vectors/upsert`, { vectors });
     if (!upsert.ok && (upsert.status === 404 || upsert.status === 405)) {
