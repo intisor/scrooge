@@ -124,16 +124,21 @@ export async function syncPinecone(input: PineconeSyncInput): Promise<PineconeSy
   const gatewayUrl = discovery.available ? discovery.gatewayUrl : undefined;
 
   if (gatewayUrl) {
+    const indexName = process.env.PINECONE_INDEX || "scrooge-sins";
     // Query the gateway for past fingerprints of the same finding codes in this repo.
     const seen = new Map<FindingCode, { count: number; lastSeenAt: string }>();
     for (const code of codes) {
       const finding = input.findings.find((item) => item.code === code)!;
-      const query = await postToGateway(gatewayUrl, "query", {
+      const queryPayload = {
         vector: featureVector(finding.code, finding.persona),
         topK: 50,
         includeMetadata: true,
         filter: { repo: { $eq: scope } }
-      });
+      };
+      let query = await postToGateway(gatewayUrl, `indexes/${indexName}/query`, queryPayload);
+      if (!query.ok && (query.status === 404 || query.status === 405)) {
+        query = await postToGateway(gatewayUrl, "query", queryPayload);
+      }
 
       if (query.ok) {
         try {
@@ -178,7 +183,11 @@ export async function syncPinecone(input: PineconeSyncInput): Promise<PineconeSy
   }));
 
   if (gatewayUrl) {
-    const upsert = await postToGateway(gatewayUrl, "vectors/upsert", { vectors });
+    const indexName = process.env.PINECONE_INDEX || "scrooge-sins";
+    let upsert = await postToGateway(gatewayUrl, `indexes/${indexName}/vectors/upsert`, { vectors });
+    if (!upsert.ok && (upsert.status === 404 || upsert.status === 405)) {
+      upsert = await postToGateway(gatewayUrl, "vectors/upsert", { vectors });
+    }
     if (upsert.ok) {
       return { status: "sent", repeatSins };
     }
