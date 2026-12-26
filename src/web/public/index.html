@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scrooge v2026 - Naughty/Nice Human-Fault Auditor</title>
+    <link rel="stylesheet" href="/sweater.css" />
+  </head>
+  <body class="sweater">
+    <header class="sweater-header">
+      <div class="lights" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <h1 class="sweater-title">SCROOGE v2026 - NAUGHTY/NICE HUMAN-FAULT AUDITOR</h1>
+      <p class="sweater-sub">Ugly Sweater Control Panel | Fly.io Sprites | Hack-mas 2026</p>
+    </header>
+
+    <main class="sweater-main">
+      <div class="security-banner" id="securityBanner">
+        SECRETS IN SPRITE: 0 | CONNECTORS: GATEWAY-ONLY | CHECKPOINTS RESTORED: 0
+      </div>
+
+      <section class="panel score-panel">
+        <div class="score-left">
+          <div class="meter-label">SCROOGE-O-METER</div>
+          <div class="meter-score" id="meterScore">-- <span>/ 100</span></div>
+          <p class="summary-line" id="summaryLine">No audit yet. Deck the halls with a demo run.</p>
+          <p class="run-meta" id="runMeta">Waiting for the first Scrooge run.</p>
+          <p class="run-meta" id="connectorMeta"></p>
+          <button id="runDemoBtn" type="button">Run Scrooge Demo Now</button>
+          <pre id="runLog" class="run-log" hidden></pre>
+        </div>
+        <div class="score-right">
+          <div class="tier-stamp tier-COAL" id="tierStamp">READY</div>
+        </div>
+      </section>
+
+      <section class="panel repeat-panel">
+        <h2>Pinecone Repeat-Sin Tracker</h2>
+        <div id="repeatSins"><p class="no-findings">No repeat sins recalled yet. Run the demo twice to teach Scrooge a grudge.</p></div>
+      </section>
+
+      <section class="panel personas-panel">
+        <h2>The Three Chaotic Human Personas</h2>
+        <div class="persona-grid" id="personaGrid">
+          <p class="no-findings">Persona evidence, severity pills, and screenshots will appear here after a run.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="sweater-footer">Scrooge | Human-Fault Tolerance for the web | Fly.io Hack-mas 2026</footer>
+
+    <script>
+      (function () {
+        const banner = document.getElementById("securityBanner");
+        const meterScore = document.getElementById("meterScore");
+        const summaryLine = document.getElementById("summaryLine");
+        const runMeta = document.getElementById("runMeta");
+        const connectorMeta = document.getElementById("connectorMeta");
+        const tierStamp = document.getElementById("tierStamp");
+        const repeatSins = document.getElementById("repeatSins");
+        const personaGrid = document.getElementById("personaGrid");
+        const runBtn = document.getElementById("runDemoBtn");
+        const runLog = document.getElementById("runLog");
+
+        let running = false;
+
+        function esc(value) {
+          return String(value == null ? "" : value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#39;");
+        }
+
+        function renderFindings(findings) {
+          if (!findings || findings.length === 0) {
+            return '<p class="no-findings">No human-fault findings. Suspiciously humane.</p>';
+          }
+          const items = findings
+            .map(function (f) {
+              return (
+                '<li class="finding finding-' + esc(f.severity) + '">' +
+                  '<div class="finding-head">' +
+                    '<span class="severity-pill severity-' + esc(f.severity) + '">' + esc(f.severity) + "</span>" +
+                    "<strong>" + esc(f.title) + "</strong>" +
+                    '<span class="penalty">-' + esc(f.penaltyPoints) + "</span>" +
+                  "</div>" +
+                  '<p class="evidence"><span class="label">Evidence:</span> ' + esc(f.evidence || "not captured") + "</p>" +
+                  '<p class="fix"><span class="label">PLSE fix:</span> ' + esc(f.recommendation || "none") + "</p>" +
+                "</li>"
+              );
+            })
+            .join("");
+          return '<ul class="finding-list">' + items + "</ul>";
+        }
+
+        function renderVerdict(verdict) {
+          banner.textContent =
+            "SECRETS IN SPRITE: 0 | CONNECTORS: GATEWAY-ONLY | CHECKPOINTS RESTORED: " + verdict.restoresExecuted;
+
+          meterScore.innerHTML = esc(verdict.score) + " <span>/ 100</span>";
+          summaryLine.textContent = verdict.summaryLine;
+          tierStamp.textContent = verdict.tier;
+          tierStamp.className = "tier-stamp tier-" + verdict.tier;
+
+          runMeta.textContent =
+            "run " + verdict.runId + " | " + verdict.timestamp + " | target " + verdict.targetUrl +
+            " | mode " + verdict.mode + " | baseline " + verdict.baselineCheckpointId;
+
+          connectorMeta.textContent =
+            "connectors: github=" + verdict.connectorsUsed.github +
+            " | pinecone=" + verdict.connectorsUsed.pinecone +
+            " | discord=" + verdict.connectorsUsed.discord;
+
+          if (!verdict.repeatSins || verdict.repeatSins.length === 0) {
+            repeatSins.innerHTML =
+              '<p class="no-findings">No repeat sins recalled yet. Run the demo twice to teach Scrooge a grudge.</p>';
+          } else {
+            repeatSins.innerHTML =
+              '<ul class="repeat-list">' +
+              verdict.repeatSins
+                .map(function (sin) {
+                  return (
+                    "<li><code>" + esc(sin.findingCode) + "</code><span>seen " +
+                    esc(sin.previousCount) + "x before, last on " + esc(sin.lastSeenAt) + "</span></li>"
+                  );
+                })
+                .join("") +
+              "</ul>";
+          }
+
+          personaGrid.innerHTML = verdict.personas
+            .map(function (persona) {
+              const seconds = (persona.durationMs / 1000).toFixed(1);
+              const status = persona.passed ? "PASSED" : "CAUGHT " + persona.findings.length;
+              const shot = persona.screenshotPath
+                ? '<img class="persona-shot" src="/artifacts/' + esc(persona.screenshotPath) + '" alt="' +
+                  esc(persona.displayName) + ' evidence screenshot" />'
+                : "";
+              return (
+                '<article class="persona-card persona-' + esc(persona.persona) + '">' +
+                  '<div class="persona-top">' +
+                    "<h3>" + esc(persona.displayName) + "</h3>" +
+                    '<span class="persona-status ' + (persona.passed ? "status-pass" : "status-fail") + '">' +
+                      esc(status) + "</span>" +
+                  "</div>" +
+                  '<p class="persona-meta">persona: ' + esc(persona.persona) + " | duration: " + seconds + "s</p>" +
+                  renderFindings(persona.findings) +
+                  shot +
+                "</article>"
+              );
+            })
+            .join("");
+        }
+
+        async function loadLatest() {
+          try {
+            const response = await fetch("/api/latest");
+            const data = await response.json();
+            if (data && !data.empty) renderVerdict(data);
+          } catch (error) {
+            runMeta.textContent = "Could not load latest verdict: " + error.message;
+          }
+        }
+
+        const steps = [
+          "> Booting ColdLogic Shop on :4173...",
+          "> Creating Sprite baseline checkpoint (scrooge-baseline)...",
+          "> Persona 1: The 0000 Bypass Gremlin is typing...",
+          "> Restoring baseline checkpoint...",
+          "> Persona 2: The 3G Double-Clicker is clicking on throttled 3G...",
+          "> Restoring baseline checkpoint...",
+          "> Persona 3: The Mid-Thought Abandoner is reloading...",
+          "> Restoring baseline checkpoint...",
+          "> Scoring the Naughty/Nice verdict...",
+          "> Recalling repeat sins via the Pinecone connector...",
+          "> Posting audit via zero-token Sprites connectors..."
+        ];
+
+        runBtn.addEventListener("click", async function () {
+          if (running) return;
+          running = true;
+          runBtn.disabled = true;
+          runBtn.textContent = "Unleashing festive chaos...";
+          runLog.hidden = false;
+          runLog.textContent = "> Starting Scrooge run...\n";
+
+          let stepIndex = 0;
+          const ticker = setInterval(function () {
+            if (stepIndex < steps.length) {
+              runLog.textContent += steps[stepIndex] + "\n";
+              runLog.scrollTop = runLog.scrollHeight;
+              stepIndex += 1;
+            }
+          }, 1050);
+
+          try {
+            const response = await fetch("/api/run-demo", { method: "POST" });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+            clearInterval(ticker);
+            runLog.textContent += "> Verdict: " + data.tier + " (" + data.score + "/100). Restores: " + data.restoresExecuted + ".\n";
+            runLog.scrollTop = runLog.scrollHeight;
+            renderVerdict(data);
+          } catch (error) {
+            clearInterval(ticker);
+            runLog.textContent += "\nERROR: " + error.message + "\n";
+          } finally {
+            running = false;
+            runBtn.disabled = false;
+            runBtn.textContent = "Run Scrooge Demo Now";
+          }
+        });
+
+        loadLatest();
+      })();
+    </script>
+  </body>
+</html>
