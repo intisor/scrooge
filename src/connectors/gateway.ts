@@ -28,6 +28,28 @@ export async function discoverConnector(provider: ConnectorProvider): Promise<Co
       3000
     );
     const output = `${stdout}\n${stderr}`.trim();
+    // Real Fly.io `sprite-env connectors find` returns JSON with `match` and `connector.gateway_base_url`.
+    try {
+      const parsed = JSON.parse(stdout.trim()) as {
+        match?: string;
+        connector?: { gateway_base_url?: string; setup_url?: string };
+      };
+      if (parsed && typeof parsed === "object" && ("match" in parsed || "connector" in parsed)) {
+        if (parsed.match === "connected" && parsed.connector?.gateway_base_url) {
+          return {
+            available: true,
+            gatewayUrl: parsed.connector.gateway_base_url.replace(/\/+$/, "")
+          };
+        }
+        return {
+          available: false,
+          reason: `Connector ${provider} is not attached (match: ${parsed.match ?? "unknown"}).`,
+          setupLink: parsed.connector?.setup_url
+        };
+      }
+    } catch {
+      // Plain-text output (used by local test stubs) falls through to URL extraction below.
+    }
     const urlMatch = output.match(/https?:\/\/[^\s"'<>]+/);
     if (urlMatch) {
       return { available: true, gatewayUrl: urlMatch[0].replace(/[.,;]+$/, "") };
