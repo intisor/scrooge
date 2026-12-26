@@ -169,14 +169,24 @@ export function createCheckpointManager(options: CheckpointOptions): CheckpointM
       if (options.mode === "sprite") {
         // Non-destructive baseline of the current Sprite for the audit record.
         // Restore will never use `sprite restore` on this Sprite.
-        const { stdout, stderr } = await runCommand(
-          spriteBin(),
-          ["checkpoint", "create", "--comment", comment],
-          30_000
-        );
-        const checkpointId = parseCheckpointId(`${stdout}\n${stderr}`);
-        await snapshotLocalDb();
-        return checkpointId;
+        try {
+          const { stdout, stderr } = await runCommand(
+            spriteBin(),
+            ["checkpoint", "create", "--comment", comment],
+            30_000
+          );
+          const checkpointId = parseCheckpointId(`${stdout}\n${stderr}`);
+          await snapshotLocalDb();
+          return checkpointId;
+        } catch (error) {
+          const err = error as { code?: string };
+          if (err.code === "ENOENT") {
+            warnSafeFallback("sprite CLI is not present inside this Sprite VM.");
+            await snapshotLocalDb();
+            return "local-baseline-v1";
+          }
+          throw error;
+        }
       }
 
       // Local deterministic fallback: clear the shop, snapshot the SQLite file.

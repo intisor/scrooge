@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import { makeFinding } from "./gremlin";
+import { discoverFormSelectors } from "./discoverForm";
 import type { FrictionFinding } from "../types";
 import type { PersonaRunner } from "./index";
 
@@ -20,17 +21,24 @@ export const runAbandoner: PersonaRunner = async ({ targetUrl, screenshotPath })
 
     await page.goto(targetUrl, { waitUntil: "domcontentloaded" });
 
-    await page.fill("#customerName", "Mama Titi");
-    await page.fill("#amount", "12500");
+    const form = await discoverFormSelectors(page);
+    const nameSel = form.customerName ?? "#customerName";
+    const amountSel = form.amount ?? "#amount";
+
+    await page.fill(nameSel, "Mama Titi");
+    await page.fill(amountSel, "12500");
     await page.waitForTimeout(300);
 
     await page.reload({ waitUntil: "networkidle" });
 
-    const values = await page.evaluate(() => {
-      const name = document.querySelector("#customerName") as HTMLInputElement | null;
-      const amount = document.querySelector("#amount") as HTMLInputElement | null;
-      return { name: name?.value ?? "", amount: amount?.value ?? "" };
-    });
+    const values = await page.evaluate(
+      ({ nSel, aSel }) => {
+        const name = document.querySelector(nSel) as HTMLInputElement | null;
+        const amount = document.querySelector(aSel) as HTMLInputElement | null;
+        return { name: name?.value ?? "", amount: amount?.value ?? "" };
+      },
+      { nSel: nameSel, aSel: amountSel }
+    );
 
     if (values.name === "" && values.amount === "") {
       findings.push(

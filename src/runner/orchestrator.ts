@@ -142,35 +142,24 @@ export async function runScrooge(config: RunConfig): Promise<ScroogeVerdict> {
       }
     };
 
-    const deepgram = await synthesizeVerdictRoast({
-      verdict,
-      runDir,
-      artifactsDir: artifactsRoot
-    });
+    const markdown = renderMarkdown(verdict);
+    const [deepgram, github, discord] = await Promise.all([
+      synthesizeVerdictRoast({ verdict, runDir, artifactsDir: artifactsRoot }),
+      postGitHubAudit({ verdict, markdown, runDir, artifactsDir: artifactsRoot }),
+      postDiscordAudit({ verdict, runDir, artifactsDir: artifactsRoot })
+    ]);
+
     verdict.connectorsUsed.deepgram = deepgram.status;
     if (deepgram.audioPath) verdict.voiceRoastPath = deepgram.audioPath;
-
-    const markdown = renderMarkdown(verdict);
-    const github = await postGitHubAudit({
-      verdict,
-      markdown,
-      runDir,
-      artifactsDir: artifactsRoot
-    });
     verdict.connectorsUsed.github = github.status;
-
-    const discord = await postDiscordAudit({
-      verdict,
-      runDir,
-      artifactsDir: artifactsRoot
-    });
     verdict.connectorsUsed.discord = discord.status;
 
+    const finalMarkdown = renderMarkdown(verdict);
     const html = renderReportHtml(verdict);
     const verdictJson = JSON.stringify(verdict, null, 2);
 
     fs.writeFileSync(path.join(runDir, "verdict.json"), verdictJson, "utf8");
-    fs.writeFileSync(path.join(runDir, "report.md"), markdown, "utf8");
+    fs.writeFileSync(path.join(runDir, "report.md"), finalMarkdown, "utf8");
     fs.writeFileSync(path.join(runDir, "report.html"), html, "utf8");
 
     const box = await archiveToBox({
@@ -186,7 +175,7 @@ export async function runScrooge(config: RunConfig): Promise<ScroogeVerdict> {
     fs.writeFileSync(path.join(runDir, "verdict.json"), finalVerdictJson, "utf8");
     fs.writeFileSync(path.join(runDir, "report.html"), finalHtml, "utf8");
     fs.writeFileSync(path.join(latestDir, "verdict.json"), finalVerdictJson, "utf8");
-    fs.writeFileSync(path.join(latestDir, "report.md"), markdown, "utf8");
+    fs.writeFileSync(path.join(latestDir, "report.md"), finalMarkdown, "utf8");
     fs.writeFileSync(path.join(latestDir, "report.html"), finalHtml, "utf8");
 
     return verdict;

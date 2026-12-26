@@ -215,7 +215,7 @@ describe("connector gateway with a local stub", () => {
     expect(posts[0].method).toBe("POST");
     expect(posts[0].url).toBe("/v1/gateway/github/conn_test/repos/acme/shop/issues/12/comments");
     expect(posts[0].headers["content-type"]).toContain("application/json");
-    expect(posts[0].body).toEqual({ body: markdown });
+    expect(posts[0].body).toEqual({ body: `<!-- scrooge-audit -->\n${markdown}` });
     expectNoAuthHeaders();
     expect(fs.existsSync(path.join(runDir, "github-payload.json"))).toBe(false);
   });
