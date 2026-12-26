@@ -65,7 +65,7 @@ export async function generateAiCritique(verdict: ScroogeVerdict): Promise<AiCri
     return { status: "skipped", reason: discovery.reason };
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const base = discovery.gatewayUrl.replace(/\/+$/, "");
   const url = `${base}/v1beta/models/${model}:generateContent`;
 
