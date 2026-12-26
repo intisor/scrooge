@@ -1,6 +1,18 @@
+<p align="center">
+  <img src="./assets/hero-banner.svg" alt="Scrooge — Adversarial Human-Fault Tolerance PR Agent" width="100%" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Connectors-5%2F5%20Live%20(Zero%20Tokens)-09090b?style=flat-square&labelColor=09090b&color=22c55e" alt="5/5 Live Connectors" />
+  <img src="https://img.shields.io/badge/Tests-39%2F39%20Pass-09090b?style=flat-square&labelColor=09090b&color=22c55e" alt="39/39 Tests Pass" />
+  <img src="https://img.shields.io/badge/Detection-100%25%20%7C%200%20FP-09090b?style=flat-square&labelColor=09090b&color=27272a" alt="100% Detection 0 FP" />
+  <a href="https://github.com/intisor/scrooge/pull/1"><img src="https://img.shields.io/badge/Live%20Proof-PR%20%231-09090b?style=flat-square&labelColor=09090b&color=27272a" alt="PR #1" /></a>
+  <a href="https://intitech.dev/"><img src="https://img.shields.io/badge/Built%20by-INTITECH-09090b?style=flat-square&labelColor=09090b&color=27272a" alt="INTITECH" /></a>
+</p>
+
 # Scrooge - The Adversarial Human-Fault Tolerance PR Agent
 
-> Fly.io **Hack-mas 2026** submission. Build an agent that runs on a Sprite, uses at least one Sprites connector, and releases it before Jan 1, 2027.
+> **Fly.io Hack-mas 2026** submission. Live **5-connector zero-token run** verified on [PR #1](https://github.com/intisor/scrooge/pull/1): `github=sent`, `pinecone=sent`, `box=sent`, `gemini=sent`, `deepgram=sent`. Enhanced demo video: [docs/media/scrooge-demo-v2.mp4](docs/media/scrooge-demo-v2.mp4) · Benchmarks: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 Scrooge boots a target web app inside a Fly.io Sprite, takes a baseline checkpoint, unleashes **3 chaotic human personas** (Playwright + CDP network throttling), **restores the checkpoint between every persona** so each test starts from a pristine database, and posts a brutally honest **Naughty / Nice Audit** to GitHub, Pinecone, and Discord. No API key or OAuth token ever lives inside the Sprite.
 
