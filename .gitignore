@@ -1,0 +1,14 @@
+node_modules/
+dist/
+artifacts/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+.env.*
+.DS_Store
+npm-debug.log*
+.playwright/
+test-results/
+.freebuff/

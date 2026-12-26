@@ -1,0 +1,29 @@
+{
+  "name": "scrooge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scrooge: the adversarial human-fault tolerance PR agent for Fly.io Sprites (Hack-mas 2026).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "demo": "tsx src/cli.ts demo --mode=local",
+    "demo:shop": "tsx demo-shop/server.ts",
+    "serve": "tsx src/cli.ts serve --mode=local",
+    "audit": "tsx src/cli.ts audit"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "playwright": "^1.56.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}
