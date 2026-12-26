@@ -7,6 +7,8 @@ import { createCheckpointManager } from "../sprite/checkpoint";
 import { postGitHubAudit } from "../connectors/github";
 import { syncPinecone } from "../connectors/pinecone";
 import { postDiscordAudit } from "../connectors/discord";
+import { synthesizeVerdictRoast } from "../connectors/deepgram";
+import { archiveToBox } from "../connectors/box";
 import { renderMarkdown, renderReportHtml } from "../web/renderReport";
 import type { PersonaReport, RunConfig, ScroogeVerdict } from "../types";
 
@@ -134,9 +136,19 @@ export async function runScrooge(config: RunConfig): Promise<ScroogeVerdict> {
       connectorsUsed: {
         github: "skipped",
         pinecone: pinecone.status,
-        discord: "skipped"
+        discord: "skipped",
+        box: "skipped",
+        deepgram: "skipped"
       }
     };
+
+    const deepgram = await synthesizeVerdictRoast({
+      verdict,
+      runDir,
+      artifactsDir: artifactsRoot
+    });
+    verdict.connectorsUsed.deepgram = deepgram.status;
+    if (deepgram.audioPath) verdict.voiceRoastPath = deepgram.audioPath;
 
     const markdown = renderMarkdown(verdict);
     const github = await postGitHubAudit({
@@ -160,9 +172,22 @@ export async function runScrooge(config: RunConfig): Promise<ScroogeVerdict> {
     fs.writeFileSync(path.join(runDir, "verdict.json"), verdictJson, "utf8");
     fs.writeFileSync(path.join(runDir, "report.md"), markdown, "utf8");
     fs.writeFileSync(path.join(runDir, "report.html"), html, "utf8");
-    fs.writeFileSync(path.join(latestDir, "verdict.json"), verdictJson, "utf8");
+
+    const box = await archiveToBox({
+      verdict,
+      runDir,
+      artifactsDir: artifactsRoot
+    });
+    verdict.connectorsUsed.box = box.status;
+    if (box.folderId) verdict.boxFolderId = box.folderId;
+
+    const finalVerdictJson = JSON.stringify(verdict, null, 2);
+    const finalHtml = renderReportHtml(verdict);
+    fs.writeFileSync(path.join(runDir, "verdict.json"), finalVerdictJson, "utf8");
+    fs.writeFileSync(path.join(runDir, "report.html"), finalHtml, "utf8");
+    fs.writeFileSync(path.join(latestDir, "verdict.json"), finalVerdictJson, "utf8");
     fs.writeFileSync(path.join(latestDir, "report.md"), markdown, "utf8");
-    fs.writeFileSync(path.join(latestDir, "report.html"), html, "utf8");
+    fs.writeFileSync(path.join(latestDir, "report.html"), finalHtml, "utf8");
 
     return verdict;
   } finally {

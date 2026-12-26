@@ -29,6 +29,10 @@
           <p class="summary-line" id="summaryLine">No audit yet. Deck the halls with a demo run.</p>
           <p class="run-meta" id="runMeta">Waiting for the first Scrooge run.</p>
           <p class="run-meta" id="connectorMeta"></p>
+          <div id="voiceWrap" hidden style="margin: 10px 0 12px;">
+            <div class="meter-label" style="margin-bottom:4px;">SCROOGE VOICE ROAST (DEEPGRAM TTS)</div>
+            <audio id="voicePlayer" controls style="width:100%;max-width:420px;"></audio>
+          </div>
           <button id="runDemoBtn" type="button">Run Scrooge Demo Now</button>
           <pre id="runLog" class="run-log" hidden></pre>
         </div>
@@ -59,6 +63,8 @@
         const summaryLine = document.getElementById("summaryLine");
         const runMeta = document.getElementById("runMeta");
         const connectorMeta = document.getElementById("connectorMeta");
+        const voiceWrap = document.getElementById("voiceWrap");
+        const voicePlayer = document.getElementById("voicePlayer");
         const tierStamp = document.getElementById("tierStamp");
         const repeatSins = document.getElementById("repeatSins");
         const personaGrid = document.getElementById("personaGrid");
@@ -114,7 +120,16 @@
           connectorMeta.textContent =
             "connectors: github=" + verdict.connectorsUsed.github +
             " | pinecone=" + verdict.connectorsUsed.pinecone +
+            " | box=" + (verdict.connectorsUsed.box || "skipped") +
+            " | deepgram=" + (verdict.connectorsUsed.deepgram || "skipped") +
             " | discord=" + verdict.connectorsUsed.discord;
+
+          if (verdict.voiceRoastPath) {
+            voicePlayer.src = "/artifacts/" + verdict.voiceRoastPath;
+            voiceWrap.hidden = false;
+          } else {
+            voiceWrap.hidden = true;
+          }
 
           if (!verdict.repeatSins || verdict.repeatSins.length === 0) {
             repeatSins.innerHTML =

@@ -92,7 +92,7 @@ function printVerdict(verdict: ScroogeVerdict): void {
     out.push(line(width));
   }
   out.push(
-    `  CONNECTORS  github=${verdict.connectorsUsed.github}  pinecone=${verdict.connectorsUsed.pinecone}  discord=${verdict.connectorsUsed.discord}`
+    `  CONNECTORS  github=${verdict.connectorsUsed.github}  pinecone=${verdict.connectorsUsed.pinecone}  box=${verdict.connectorsUsed.box ?? "skipped"}  deepgram=${verdict.connectorsUsed.deepgram ?? "skipped"}  discord=${verdict.connectorsUsed.discord}`
   );
   out.push(line(width, "="));
 

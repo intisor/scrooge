@@ -57,7 +57,11 @@ export interface ScroogeVerdict {
     github: "sent" | "skipped" | "mocked";
     pinecone: "sent" | "skipped" | "mocked";
     discord: "sent" | "skipped" | "mocked";
+    box?: "sent" | "skipped" | "mocked";
+    deepgram?: "sent" | "skipped" | "mocked";
   };
+  voiceRoastPath?: string;      // Relative path in artifacts/ (e.g. <runId>/verdict.wav)
+  boxFolderId?: string;         // Archived evidence folder ID in Box
 }
 
 export interface RunConfig {

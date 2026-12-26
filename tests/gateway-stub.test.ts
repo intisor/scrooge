@@ -265,7 +265,7 @@ describe("connector gateway with a local stub", () => {
 
     expect(queries).toHaveLength(2);
     for (const query of queries) {
-      expect(query.url).toBe("/v1/gateway/pinecone/conn_test/query");
+      expect(query.url).toBe("/v1/gateway/pinecone/conn_test/indexes/scrooge-sins/query");
       expect(query.body.vector).toHaveLength(16);
       expect(query.body.topK).toBe(50);
       expect(query.body.includeMetadata).toBe(true);
@@ -378,7 +378,7 @@ describe("connector gateway with a local stub", () => {
         prNumber: 12
       });
 
-      expect(verdict.connectorsUsed).toEqual({
+      expect(verdict.connectorsUsed).toMatchObject({
         github: "sent",
         pinecone: "sent",
         discord: "sent"

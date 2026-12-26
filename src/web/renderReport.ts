@@ -84,6 +84,8 @@ export function renderMarkdown(verdict: ScroogeVerdict): string {
   lines.push("| --- | --- |");
   lines.push(`| GitHub | ${connectorLabel(verdict.connectorsUsed.github)} |`);
   lines.push(`| Pinecone | ${connectorLabel(verdict.connectorsUsed.pinecone)} |`);
+  lines.push(`| Box | ${connectorLabel(verdict.connectorsUsed.box ?? "skipped")} |`);
+  lines.push(`| Deepgram | ${connectorLabel(verdict.connectorsUsed.deepgram ?? "skipped")} |`);
   lines.push(`| Discord | ${connectorLabel(verdict.connectorsUsed.discord)} |`);
   lines.push("");
   lines.push("_Posted by Scrooge via Fly.io Sprites zero-token connectors. No API key lives inside the Sprite._");
@@ -150,7 +152,7 @@ export function renderScorecardHtml(verdict: ScroogeVerdict, imagePrefix: string
       <div class="meter-score">${verdict.score} <span>/ 100</span></div>
       <p class="summary-line">${escapeHtml(verdict.summaryLine)}</p>
       <p class="run-meta">run ${escapeHtml(verdict.runId)} | ${escapeHtml(verdict.timestamp)} | target ${escapeHtml(verdict.targetUrl)} | mode ${escapeHtml(verdict.mode)} | baseline ${escapeHtml(verdict.baselineCheckpointId)}</p>
-      <p class="run-meta">connectors: github=${escapeHtml(verdict.connectorsUsed.github)} | pinecone=${escapeHtml(verdict.connectorsUsed.pinecone)} | discord=${escapeHtml(verdict.connectorsUsed.discord)}</p>
+      <p class="run-meta">connectors: github=${escapeHtml(verdict.connectorsUsed.github)} | pinecone=${escapeHtml(verdict.connectorsUsed.pinecone)} | box=${escapeHtml(verdict.connectorsUsed.box ?? "skipped")} | deepgram=${escapeHtml(verdict.connectorsUsed.deepgram ?? "skipped")} | discord=${escapeHtml(verdict.connectorsUsed.discord)}</p>
       <div id="runSlot"></div>
       <pre id="runLog" class="run-log" hidden></pre>
     </div>
