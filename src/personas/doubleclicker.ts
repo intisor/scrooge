@@ -57,12 +57,14 @@ export const runDoubleClicker: PersonaRunner = async ({ targetUrl, screenshotPat
       };
     });
 
-    // Three impatient clicks, 150 ms apart.
+    // Three impatient clicks, 150 ms apart. Use force:true on retries so a
+    // properly disabled button does not make Playwright wait 10s until the
+    // first order settles and accidentally submit a second separate order.
     await page.click("#submitBtn");
     await page.waitForTimeout(150);
-    await page.click("#submitBtn");
+    await page.click("#submitBtn", { force: true }).catch(() => undefined);
     await page.waitForTimeout(150);
-    await page.click("#submitBtn");
+    await page.click("#submitBtn", { force: true }).catch(() => undefined);
 
     const afterClickState = await page.evaluate(() => {
       const btn = document.querySelector("#submitBtn") as HTMLButtonElement | null;

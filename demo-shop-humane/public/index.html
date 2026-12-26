@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HumaneLogic Shop - Control Target (Zero Cold-Logic Traps)</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1f2937;
+        --muted: #6b7280;
+        --line: #d1d5db;
+        --brand: #047857;
+        --brand-dark: #065f46;
+        --danger: #b45309;
+        --bg: #f8fafc;
+        --card: #ffffff;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: linear-gradient(160deg, #ecfdf5 0%, var(--bg) 55%, #f0fdf4 100%);
+        color: var(--ink);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        padding: 20px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .mark {
+        width: 40px; height: 40px; border-radius: 12px;
+        background: var(--brand); color: #fff;
+        display: grid; place-items: center;
+        font-weight: 800; font-size: 20px;
+      }
+      .brand h1 { font-size: 18px; margin: 0; }
+      .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+      .pill {
+        font-size: 12px; font-weight: 600; color: var(--brand-dark);
+        background: #d1fae5; border-radius: 999px; padding: 6px 12px;
+      }
+      main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 28px;
+        max-width: 1120px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 32px 24px 48px;
+        align-items: start;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 24px;
+      }
+      .field { margin-bottom: 14px; }
+      label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+      input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-size: 15px;
+      }
+      .error-text {
+        display: none;
+        margin-top: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--danger);
+      }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      button[type="submit"] {
+        width: 100%;
+        margin-top: 6px;
+        padding: 13px 16px;
+        border: none;
+        border-radius: 10px;
+        background: var(--brand);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button[type="submit"]:disabled { opacity: 0.7; cursor: wait; }
+      #serverError {
+        display: none;
+        margin-top: 14px;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #fde68a;
+        background: #fffbeb;
+        color: #92400e;
+        font-size: 13px;
+      }
+      #success {
+        display: none;
+        margin-top: 14px;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #a7f3d0;
+        background: #ecfdf5;
+        color: var(--brand-dark);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      @media (max-width: 860px) {
+        main, .row { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <div class="mark">HL</div>
+        <div>
+          <h1>HumaneLogic Shop</h1>
+          <p>Zero-false-positive control target</p>
+        </div>
+      </div>
+      <span class="pill">Humane baseline</span>
+    </header>
+
+    <main>
+      <section>
+        <h2>Same form. Respects real humans.</h2>
+        <p>Auto-saves drafts locally, waits until blur to validate email, rejects dummy phone numbers gently, disables submit with an idempotency key on 3G, and returns friendly 422 guidance.</p>
+      </section>
+
+      <section class="card">
+        <h3>New tailoring order</h3>
+        <form id="orderForm" novalidate>
+          <div class="field">
+            <label for="customerName">Customer name (required)</label>
+            <input id="customerName" name="customerName" type="text" required autocomplete="off" placeholder="e.g. Aunty Bola" />
+          </div>
+          <div class="field">
+            <label for="email">Email (required)</label>
+            <input id="email" name="email" type="email" required autocomplete="off" placeholder="you@example.com" />
+            <div id="emailError" class="error-text" role="alert"></div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="phone">Phone (required)</label>
+              <input id="phone" name="phone" type="tel" required autocomplete="off" placeholder="0803..." />
+            </div>
+            <div class="field">
+              <label for="amount">Budget amount</label>
+              <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 15000" />
+            </div>
+          </div>
+          <button id="submitBtn" type="submit">Place order</button>
+          <div id="serverError" role="alert"></div>
+          <div id="success"></div>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const DRAFT_KEY = "humane_order_draft_v1";
+      const fields = ["customerName", "email", "phone", "amount"];
+      const emailInput = document.getElementById("email");
+      const emailError = document.getElementById("emailError");
+      const form = document.getElementById("orderForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const serverError = document.getElementById("serverError");
+      const success = document.getElementById("success");
+
+      let currentIdemKey = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random();
+
+      // Restore draft from localStorage on load.
+      try {
+        const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          for (const id of fields) {
+            if (typeof saved[id] === "string") {
+              document.getElementById(id).value = saved[id];
+            }
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+
+      // Persist draft on every input.
+      function saveDraft() {
+        const draft = {};
+        for (const id of fields) {
+          draft[id] = document.getElementById(id).value;
+        }
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        } catch {
+          // ignore quota errors
+        }
+      }
+
+      for (const id of fields) {
+        document.getElementById(id).addEventListener("input", () => {
+          saveDraft();
+          currentIdemKey = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random();
+        });
+      }
+
+      // Validate email only on blur (never mid-typing).
+      emailInput.addEventListener("blur", () => {
+        const value = emailInput.value.trim();
+        const looksValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        if (value.length > 0 && !looksValid) {
+          emailError.style.display = "block";
+          emailError.textContent = "Please double-check this email address when you are ready.";
+        } else {
+          emailError.style.display = "none";
+          emailError.textContent = "";
+        }
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (submitBtn.disabled) return;
+
+        serverError.style.display = "none";
+        serverError.textContent = "";
+        success.style.display = "none";
+
+        submitBtn.disabled = true;
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.textContent = "Saving order...";
+
+        const payload = {
+          customerName: document.getElementById("customerName").value,
+          email: emailInput.value,
+          phone: document.getElementById("phone").value,
+          amount: document.getElementById("amount").value
+        };
+
+        try {
+          const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Idempotency-Key": currentIdemKey
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            serverError.textContent = data.error || "Something went wrong. Please try again in a moment.";
+            serverError.style.display = "block";
+            return;
+          }
+
+          localStorage.removeItem(DRAFT_KEY);
+          currentIdemKey = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random();
+          success.textContent = "Order #" + data.order.id + " saved safely.";
+          success.style.display = "block";
+        } catch {
+          serverError.textContent = "Connection dropped. Your draft is saved locally so you can retry safely.";
+          serverError.style.display = "block";
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute("aria-busy");
+          submitBtn.textContent = "Place order";
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -13,7 +13,8 @@
     "demo": "tsx src/cli.ts demo --mode=local",
     "demo:shop": "tsx demo-shop/server.ts",
     "serve": "tsx src/cli.ts serve --mode=local",
-    "audit": "tsx src/cli.ts audit"
+    "audit": "tsx src/cli.ts audit",
+    "bench": "tsx scripts/bench.ts"
   },
   "dependencies": {
     "express": "^5.1.0",
