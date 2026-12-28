@@ -86,7 +86,14 @@ export function renderMarkdown(verdict: ScroogeVerdict): string {
   lines.push(`| Pinecone | ${connectorLabel(verdict.connectorsUsed.pinecone)} |`);
   lines.push(`| Box | ${connectorLabel(verdict.connectorsUsed.box ?? "skipped")} |`);
   lines.push(`| Deepgram | ${connectorLabel(verdict.connectorsUsed.deepgram ?? "skipped")} |`);
+  lines.push(`| Gemini | ${connectorLabel(verdict.connectorsUsed.gemini ?? "skipped")} |`);
   lines.push(`| Discord | ${connectorLabel(verdict.connectorsUsed.discord)} |`);
+  if (verdict.aiCritique) {
+    lines.push("");
+    lines.push("## AI Critique (Zero-Token Gemini Connector)");
+    lines.push("");
+    lines.push(verdict.aiCritique);
+  }
   lines.push("");
   lines.push("_Posted by Scrooge via Fly.io Sprites zero-token connectors. No API key lives inside the Sprite._");
 
